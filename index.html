@@ -124,6 +124,7 @@
   #note b{color:var(--ink-dim);font-weight:600}
   #about-btn{position:fixed;top:14px;right:250px;z-index:600;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--ink-dim)}
   #about-btn:hover{color:var(--accent)}
+  #ptog{display:none}
   #about{position:fixed;inset:0;z-index:900;background:rgba(8,7,5,.74);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
   #about.show{display:flex}
   #about .card{max-width:540px;padding:26px 28px;line-height:1.55;font-size:14px;position:relative;max-height:90vh;overflow-y:auto}
@@ -193,7 +194,16 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   @media (max-width:760px){
-    #board{display:none}#note{display:none}#panel{width:188px}#about-btn{right:212px}
+    #board{display:none}#note{display:none}#about-btn{right:96px}
+    /* phones: filters fold behind a button so the panel never covers the title, search or half the map */
+    #ptog{display:flex;align-items:center;position:fixed;top:14px;right:12px;z-index:600;height:32px;padding:0 12px;border-radius:16px;
+      font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+    #ptog[aria-expanded=true]{color:#1a1305;background:var(--accent);border-color:var(--accent)}
+    #panel{display:none;width:188px;top:112px;right:12px;max-height:calc(100dvh - 124px);z-index:650}   /* open panel may cover the time bar on short screens; it scrolls */
+    body.pf #panel{display:block}
+    #foot{left:12px;right:12px;bottom:6px;justify-content:center;padding:0 11px}   /* footer sits under the time bar, not on it */
+    #time{bottom:46px}
+    .maplibregl-ctrl-bottom-right{bottom:150px}
     #time{width:auto;left:12px;right:12px;transform:none;max-width:none}#time .now{min-width:96px;font-size:12px}
     #brand .t span{display:none}
     .seg.days{grid-template-columns:repeat(7,1fr)}.seg.days [data-d="-1"]{grid-column:1/-1}   /* keeps 24px target spacing at 188px wide */
@@ -236,6 +246,7 @@
 </div>
 
 <div id="about-btn" class="glass" title="About this map">?</div>
+<button id="ptog" class="glass" aria-expanded="false" aria-controls="panel">Filters</button>
 
 <div id="panel" class="glass">
   <button id="zipbtn">▦ ZIP danger ranking</button>
@@ -704,6 +715,7 @@ function wireUI(){
   document.getElementById('b-list').onclick = e => { const r=e.target.closest('.lb'); if(r) focusBlock(+r.dataset.i); };
   const about = document.getElementById('about');
   document.getElementById('about-btn').onclick = () => about.classList.add('show');
+  document.getElementById('ptog').onclick = e => e.currentTarget.setAttribute('aria-expanded', document.body.classList.toggle('pf'));
   about.onclick = e => { if (e.target===about) about.classList.remove('show'); };
   // ZIP danger ranking
   document.getElementById('zipbtn').onclick = openZips;
